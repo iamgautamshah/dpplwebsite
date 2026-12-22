@@ -1,6 +1,6 @@
-import { blockedMetals, onStockChange, refreshStock, showMetalOut } from './gate.js?v=20261112a';
-import { $, getJSON, money, postJSON, store } from './common.js?v=20261112a';
-import { renderLines, renderTotals } from './quote-table.js?v=20261112a';
+import { blockedMetals, onStockChange, refreshStock, showMetalOut } from './gate.js?v=20261222a';
+import { $, getJSON, money, postJSON, store } from './common.js?v=20261222a';
+import { renderLines, renderTotals } from './quote-table.js?v=20261222a';
 
 const customer = store.get('quote.customer');
 const items = store.get('quote.items');
@@ -123,14 +123,16 @@ async function run(button, label, action) {
 }
 
 $('send-whatsapp').addEventListener('click', () => {
+  if (busy) return;
+  // opened now, inside the click, or the browser would block it as a pop-up
   const win = window.open('', '_blank');
   run($('send-whatsapp'), 'Opening WhatsApp…', async () => {
-    const q = await ensureQuote();
+    const q = await ensureQuote().catch((err) => { win?.close(); throw err; });
     if (!q) return win?.close();
     if (win) win.location.href = q.whatsappUrl;
     else location.href = q.whatsappUrl;
     status(`WhatsApp is opening with quotation ${q.number} for ${company.whatsappDisplay}. Press send in WhatsApp to deliver it.`);
-  }).catch(() => win?.close());
+  });
 });
 
 $('download').addEventListener('click', () =>

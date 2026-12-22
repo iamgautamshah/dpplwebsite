@@ -1,4 +1,5 @@
 import { onRequestGet as ratesFunction } from '../../functions/api/silver.js';
+import { nepalToday } from '../../src/lib/nepaliDate.js';
 
 /* Today's selling rates, exactly as the website publishes them.
 
@@ -21,6 +22,8 @@ export async function getLiveRates(context) {
     });
     if (!res.ok) return null;
     const d = await res.json();
+    // a copy cached just before midnight is yesterday's rate by now
+    if (d.dateAD !== nepalToday()) return null;
     const silver = usable(d.tolaSale) && usable(d.g10Sale) ? { tola: d.tolaSale, g10: d.g10Sale } : null;
     const gold = d.gold && usable(d.gold.tolaSale) && usable(d.gold.g10Sale) ? { tola: d.gold.tolaSale, g10: d.gold.g10Sale } : null;
     if (!silver && !gold) return null;

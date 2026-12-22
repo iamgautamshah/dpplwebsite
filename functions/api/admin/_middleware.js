@@ -20,8 +20,9 @@ export async function onRequest({ request, env, next, data }) {
   if (!isAdminHost(env, request.url)) return notFound();
 
   if (request.method !== 'GET' && request.method !== 'HEAD') {
+    // sandboxed pages send the word "null", which is not a URL
     const origin = request.headers.get('origin');
-    if (!origin || new URL(origin).host !== url.host) return json({ message: 'Request refused.' }, 403);
+    if (!URL.canParse(origin ?? '') || new URL(origin).host !== url.host) return json({ message: 'Request refused.' }, 403);
     if (!(request.headers.get('content-type') || '').includes('application/json')) {
       return json({ message: 'Unsupported request.' }, 415);
     }

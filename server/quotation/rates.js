@@ -5,7 +5,8 @@ import catalog from '../../public/quotation/data/products.json';
    Metal rates are not typed in: they are the same 1 tola and 10 gram selling
    rates the website publishes each morning (see live.js). Staff set only the
    making charge for each product, as a % of the metal value or as a flat
-   rupee amount per bar/piece (per gram for grains); admin shows both, linked.
+   rupee amount per bar/piece (per gram for metal sold loose); admin shows
+   both, linked.
 
    - A product weighed in tola is priced from the tola rate; one in grams from
      the 10 gram rate (unit price = 10 g rate × grams ÷ 10). This is how the
@@ -50,10 +51,10 @@ export const RATE_FIELDS = Object.fromEntries(
   ]))),
 );
 
-// Personal keys of business-only products (Silver Grains). Their charge was
-// saved before charges were split by customer type; it is kept and used for
+// Silver Grains are for businesses only, but their charge was first saved under
+// the personal key, before charges were split by customer type. It is kept for
 // business customers until a business charge is saved.
-const LEGACY_KEYS = catalog.metals.flatMap((m) => m.products.filter((p) => !offeredTo(p, 'personal')).map((p) => makingKey(m.id, p.id, 'personal')));
+const LEGACY_KEYS = [makingKey('silver', 'silver-granules', 'personal')];
 
 export const SKILL_FEE = { rate: 0.005, label: 'Skill promotion fee', appliesTo: 'personal' };
 const KEYS = Object.keys(RATE_FIELDS);
@@ -67,9 +68,9 @@ const round4 = (n) => Math.round(Number((n * 10000).toPrecision(12))) / 10000;
 const EMPTY = Object.fromEntries([...KEYS, ...LEGACY_KEYS, 'basis', 'perUnit', 'updatedAt', 'by'].map((k) => [k, null]));
 export const MAX_PER_UNIT = 10_000_000;
 
-/** What one unit of a product is called: bar, piece, or gram (grains). */
-export const unitWord = (metalId, product) =>
-  product.unit === 'gram' ? 'gram' : metalId === 'gold' || /bar/i.test(product.name) ? 'bar' : 'piece';
+/** What one unit of a product is called: bar, piece, or gram (sold loose). */
+export const unitWord = (product) =>
+  product.unit === 'gram' ? 'gram' : /bar/i.test(product.name) ? 'bar' : 'piece';
 
 function store(env) {
   if (!env.QUOTE_RATES) throw new Error('QUOTE_RATES KV binding is missing.');
@@ -96,8 +97,6 @@ export async function saveRates(env, values, by = null) {
   await kv.put('history', JSON.stringify(history));
   return current;
 }
-
-export const metalOfField = (field) => field.metal;
 
 const number = (v) => {
   const raw = String(v ?? '').replace(/,/g, '').replace(/%$/, '').trim();

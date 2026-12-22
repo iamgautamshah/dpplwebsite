@@ -1,7 +1,7 @@
 {
-  "name": "Diamond Palace Pvt. Ltd. — Gold & Silver Bullion",
+  "name": "Diamond Palace Pvt. Ltd. — Silver Bullion",
   "short_name": "Diamond Palace",
-  "description": "Today's gold and silver price in Nepal, from a 24-carat gold and 999 fine silver bullion counter on New Road, Kathmandu.",
+  "description": "Today's gold and silver price in Nepal, and 999 fine silver bars, coins and grains from a bullion counter on New Road, Kathmandu.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

@@ -2,7 +2,7 @@
 // customer part-way through a quotation sees the sorry message as soon as the admin switches a metal off.
 const FALLBACK = { gold: true, silver: true, out: [], open: true, message: null };
 const POLL_MS = 10000;
-const METAL_NAMES = { gold: 'Gold', silver: 'Silver' };
+const METAL_NAMES = { gold: 'raw gold', silver: 'silver' };
 const listeners = [];
 let view = 'normal'; // normal | closed | metal-out
 
@@ -60,12 +60,12 @@ function orderItems() {
 }
 
 // What in the customer's saved order is now out of stock: a whole metal
-// ("gold"), or single products ("Gold Bar - 5g (999.9)").
+// ("silver"), or single products ("Silver Bar - 100g (999)").
 export function blockedMetals(s = stock) {
   const items = orderItems();
   const metals = [...new Set(items.map((i) => i.metal))].filter((m) => s[m] === false);
   const products = items.filter((i) => !metals.includes(i.metal) && (s.out ?? []).includes(i.product)).map((i) => i.productName);
-  return [...metals.map((m) => (METAL_NAMES[m] ?? m).toLowerCase()), ...new Set(products)];
+  return [...metals.map((m) => METAL_NAMES[m] ?? m), ...new Set(products)];
 }
 
 // Used by the Price and Review pages: replace the quotation with a sorry message.

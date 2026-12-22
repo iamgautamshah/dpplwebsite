@@ -3,13 +3,7 @@
    adminGate keeps the quotation admin on its own hostname (admin.dppl.com.np),
    behind Cloudflare Access — see server/quotation/access.js for why that has
    to happen in code. _routes.json limits Functions to "/", "/api/*" and
-   "/admin*", so this never runs for images, scripts or the other pages.
-
-   It used to also inject Product markup for the gold bar with the day's
-   price. Gold bars now carry a making charge per bar that varies by weight,
-   so no single published rate is the price a customer pays — and Google
-   requires the markup price to match. The markup was removed rather than
-   publish a price that would be wrong. */
+   "/admin*", so this never runs for images, scripts or the other pages. */
 
 import { isAdminHost, isAdminPath, verifyAccess } from '../server/quotation/access.js';
 import { readHistory } from '../server/rates/history.js';
@@ -77,9 +71,8 @@ async function adminGate(context) {
 }
 
 /* 2 · The daily record on /rates, written into the HTML so it is part of the
-   page search engines read, and into a JSON block the page's script picks up
-   so the table does not change when React takes over. Mirrors HistoryTable
-   in src/components/Pages.jsx. */
+   page search engines read. The page's own script leaves this slot alone
+   (see src/components/Rates.jsx). */
 const dayLabel = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const cell = (n) => (Number.isFinite(n) ? Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '—');
 
@@ -103,9 +96,7 @@ async function rateHistory(context) {
   try { html = await res.text(); } catch { return res; }
   const rows = await readHistory(env, 120);
   if (rows.length) {
-    html = html.replace(/<div id="history-slot">[\s\S]*?<\/div>/, `<div id="history-slot">${historyHtml(rows)}</div>`);
-    const data = JSON.stringify(rows).replace(/</g, '\\u003c');
-    html = html.replace('</body>', `<script type="application/json" id="rate-history-data">${data}</script></body>`);
+    html = html.replace(/<div id="history-slot">[\s\S]*?<\/div>/, () => `<div id="history-slot">${historyHtml(rows)}</div>`);
   }
   const headers = new Headers(res.headers);
   headers.delete('etag');

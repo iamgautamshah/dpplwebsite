@@ -1,5 +1,5 @@
 import { ARTICLES, bySlug } from '../content/articles.js';
-import { Page } from './Pages.jsx';
+import { Page } from './layout.jsx';
 
 const fmtDate = (iso) =>
   new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -56,7 +56,6 @@ export function ArticlesIndex() {
 
 export function ArticlePage({ slug }) {
   const a = bySlug(slug);
-  if (!a) return <ArticlesIndex />;
   const others = ARTICLES.filter((x) => x.slug !== a.slug).slice(0, 3);
 
   return (

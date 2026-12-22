@@ -176,7 +176,7 @@ Dashboard → dppl.com.np zone → **Security → WAF → Rate limiting rules �
 2. Enter the admin password.
 3. Check **Today's rates**: the gold and silver 1 tola and 10 gram selling rates
    come from the website automatically. Nothing needs typing.
-4. Enter the making charge for every product (0 for none), once for **Personal** and once for **Business** customers (Silver Grains: business only). Until a business charge is saved, business customers pay the personal one; **Copy personal charges to business** fills the business boxes in one click. Each product has two
+4. Enter the making charge for every product (0 for none), once for **Personal** and once for **Business** customers (Raw Gold and Silver Grains: business only; Raw Gold can't be quoted until its charge is saved). Until a business charge is saved, business customers pay the personal one; **Copy personal charges to business** fills the silver business boxes in one click. Each product has two
    linked boxes: **Percentage** and **Flat amount per bar** (per piece for
    coins, per gram for grains). Type in either and the other fills in at
    today's rate. The box you typed in last decides how it's charged:
@@ -200,7 +200,7 @@ Tick each item after deploying. Use a private/incognito window for the
 - [ ] Step 1 asks for the name, then the ID. **Personal** customers choose the ID type (National ID, Citizenship, PAN Number, License Number) and enter its number; **Business** customers enter their PAN only.
 - [ ] Step 1 refuses a PAN that isn't 9 digits, a National ID that isn't 10 digits, a phone number that isn't 10 digits, and a name in Nepali script.
 - [ ] The Review step and the PDF show the chosen ID type and number (e.g. "Citizenship  27-01-71-05432").
-- [ ] Step 2: product names show the fineness, e.g. *Gold Bar - 10g (999.9)*, *Silver Bar - 100g (999)*. Personal customers don't see *Silver Grains*; Business customers do.
+- [ ] Step 2: product names show the fineness, e.g. *Silver Bar - 100g (999)*. Personal customers see silver only, without *Silver Grains*; Business customers also see *Raw Gold (999.9)* and *Silver Grains*, both in grams.
 - [ ] Step 3 shows each line, one "Making charge" line (the charge for each product is listed above the table as "Rs. … per bar (…%)"), the 0.5% skill promotion fee (Personal only) and a total. Check one total by hand.
 - [ ] Step 4: **Download PDF** saves `Quotation-DPPL-01.pdf` for the first quotation, then `-02`, `-03` … (the number keeps counting and never restarts) with the right details.
 - [ ] Step 4: **Send on WhatsApp** opens WhatsApp to +977 9805617932 with the quotation number and a PDF link, and the link opens the PDF.
@@ -213,7 +213,7 @@ Tick each item after deploying. Use a private/incognito window for the
 - [ ] Recalculate on the public Price step: the new making charge is used.
 - [ ] Change a making charge *while* a customer is on the Review step, then press Download PDF. The customer is told prices changed and shown the new total before anything is saved.
 - [ ] The PDF shows `No. DPPL/<number>` with a small table beneath it: the rate date (as on the homepage price card) and the day's gold and silver rates (1 tola and 10 grams). The footer shows "Generated <date, time> NPT". It has the columns Product, Quantity, Weight, Rate and Amount, with nothing printed under the weight or rate.
-- [ ] Under **Availability**, switch one product off (e.g. Gold Bar - 5g). On the Products step it shows greyed out as "— out of stock" and can't be chosen, and the notice lists it. A customer who already chose it is asked to choose another product. Switch it back on.
+- [ ] Under **Availability**, switch one product off (e.g. Silver Coin - 5g). On the Products step it shows greyed out as "— out of stock" and can't be chosen, and the notice lists it. A customer who already chose it is asked to choose another product. Switch it back on.
 - [ ] Switch every gold product off: gold is then shown as out of stock, the same as switching **Gold in stock** off.
 - [ ] Turn **Gold in stock** off: gold disappears from Products, and an open Price page with gold shows the out-of-stock message. Turn it back on.
 - [ ] Turn both metals off: every quotation page shows "We're out of stock". Turn both back on.

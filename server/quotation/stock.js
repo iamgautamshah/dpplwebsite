@@ -61,5 +61,3 @@ export async function saveStock(env, { gold, silver, products }) {
 
 /** What customers are told, for the metal-level view the quotation pages poll. */
 export const publicStock = (s) => ({ gold: s.available.gold, silver: s.available.silver, out: s.out, open: s.open });
-
-export const outOfStockMessage = (metalName) => `Sorry, ${metalName.toLowerCase()} is currently out of stock.`;

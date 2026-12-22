@@ -6,22 +6,13 @@
       "fineness": "999.9",
       "products": [
         {
-          "id": "gold-5g",
-          "name": "Gold Bar - 5g",
-          "unit": "piece",
-          "grams": 5
-        },
-        {
-          "id": "gold-10g",
-          "name": "Gold Bar - 10g",
-          "unit": "piece",
-          "grams": 10
-        },
-        {
-          "id": "gold-1tola",
-          "name": "Gold Bar - 1 Tola",
-          "unit": "piece",
-          "tola": 1
+          "id": "raw-gold",
+          "name": "Raw Gold",
+          "unit": "gram",
+          "grams": 1,
+          "customerTypes": [
+            "business"
+          ]
         }
       ]
     },

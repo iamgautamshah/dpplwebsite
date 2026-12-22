@@ -102,7 +102,7 @@ export function validateCustomer(body) {
   return { errors, customer: { customerType, idType, idNumber, pan, name, contactPerson, phone, ...address, street } };
 }
 
-// What customers see: the product and its fineness, e.g. "Gold Bar - 10g (999.9)".
+// What customers see: the product and its fineness, e.g. "Silver Bar - 100g (999)".
 export const displayName = (metal, product) => `${product.name} (${metal.fineness})`;
 
 export function findProduct(metalId, productId) {
@@ -125,7 +125,7 @@ export function validateItems(input, customerType, stock = { gold: true, silver:
   rows.forEach((row, i) => {
     const { metal, product } = findProduct(row?.metal, row?.product);
     const qty = Number(row?.quantity);
-    if (!metal) errors[`item-${i}-metal`] = 'Choose Gold or Silver.';
+    if (!metal) errors[`item-${i}-metal`] = 'Choose a metal.';
     else if ((stock.available ?? stock)[metal.id] === false) errors[`item-${i}-metal`] = `Sorry, ${metal.name.toLowerCase()} is currently out of stock.`;
     else if (!product) errors[`item-${i}-product`] = 'Choose a product.';
     else if (stock.out?.includes(product.id)) errors[`item-${i}-product`] = `Sorry, ${displayName(metal, product)} is currently out of stock. Choose another product.`;

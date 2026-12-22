@@ -17,3 +17,8 @@
 # The price calculator was removed; its address goes to today's rate.
 /calculator         /rates              301
 /calculator/        /rates              301
+
+# Home page sections that once had addresses of their own.
+/gold               /products#raw-gold  301
+/silver             /products           301
+/faq                /#faq               301

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { MAPS_URL } from './layout.jsx';
 
-export const MAPS_URL = 'https://maps.app.goo.gl/5yAecqdMx1nu1hKc8';
 const DPPL = [27.7032447, 85.3111961];
 
 export default function KathmanduMap({ className = '' }) {
@@ -76,7 +76,7 @@ export default function KathmanduMap({ className = '' }) {
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           io.disconnect();
-          start();
+          start().catch(() => { /* the address and the Google Maps link are on the page either way */ });
         }
       },
       { rootMargin: '400px' }

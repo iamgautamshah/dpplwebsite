@@ -1,18 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 
 // One shared request for the day's rates. A failure is never cached — caching
 // it once meant a single network hiccup left the page stuck forever.
 let cached = null;
 const usable = (d) => d && Number.isFinite(d.tolaSale) && Number.isFinite(d.tolaPurchase);
 
-export function getSilver(refresh = false) {
+export function getRates(refresh = false) {
   // the inline head script already has this in flight on a fresh page load
-  if (!refresh && !cached && typeof window !== 'undefined' && window.__silver) {
-    cached = window.__silver.then((d) => {
+  if (!refresh && !cached && typeof window !== 'undefined' && window.__rates) {
+    cached = window.__rates.then((d) => {
       if (!usable(d)) throw new Error('no rate');
       return d;
     }).catch((err) => { cached = null; throw err; });
-    window.__silver = null;
+    window.__rates = null;
     return cached;
   }
   if (refresh || !cached) {
@@ -71,83 +71,4 @@ export function useReveal() {
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, []);
-}
-
-/** Kathmandu wall clock, ticking, plus whether the counter is open right now. */
-export function useDesk() {
-  const read = () => {
-    const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Kathmandu', hour: '2-digit', minute: '2-digit', second: '2-digit',
-      weekday: 'short', hour12: false,
-    }).formatToParts(new Date());
-    const get = (t) => parts.find((p) => p.type === t)?.value ?? '';
-    const h = Number(get('hour')), m = Number(get('minute'));
-    const day = get('weekday');
-    const mins = h * 60 + m;
-    // Sunday to Friday, 10:30–18:00 NPT
-    const open = day !== 'Sat' && mins >= 630 && mins < 1080;
-    return { time: `${get('hour')}:${get('minute')}:${get('second')}`, day, open };
-  };
-  const [desk, setDesk] = useState(read);
-  useEffect(() => {
-    const id = setInterval(() => setDesk(read()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return desk;
-}
-
-/** Counts a figure up on first paint — the readout coming online. */
-export function useCountUp(value, ms = 1100) {
-  const [n, setN] = useState(value);
-  const started = useRef(false);
-  useEffect(() => {
-    if (started.current) { setN(value); return; }
-    started.current = true;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(value); return; }
-    const t0 = performance.now();
-    let raf = 0;
-    const ease = (t) => 1 - Math.pow(1 - t, 4);
-    const step = (now) => {
-      const k = Math.min(1, (now - t0) / ms);
-      setN(value * ease(k));
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [value, ms]);
-  return n;
-}
-
-/** The rate strip that runs under the desk header. */
-export function Ticker() {
-  const [p, setP] = useState(null);
-  useEffect(() => {
-    let a = true;
-    getSilver().then((d) => { if (a) setP(d); }).catch(() => {});
-    return () => { a = false; };
-  }, []);
-
-  const rs = (n) => 'Rs ' + (Number.isInteger(n) ? n.toLocaleString('en-IN') : n.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
-  const items = p
-    ? [['SILVER 999', ''], ['1 TOLA SALE', rs(p.tolaSale)], ['1 TOLA BUY', rs(p.tolaPurchase)],
-       ['10 G SALE', rs(p.g10Sale)], ['10 G BUY', rs(p.g10Purchase)], ['NEW ROAD · KTM', '']]
-    : [['SILVER 999', ''], ['WEIGHED BEFORE YOUR EYES', ''], ['NEW ROAD · KTM', ''], ['EST. 2080 B.S.', '']];
-
-  const Run = () => (
-    <span className="flex items-center shrink-0" aria-hidden="true">
-      {items.map(([k, v], i) => (
-        <span key={i} className="flex items-center gap-2.5 px-5 py-2 font-mono text-[0.66rem] tracking-[0.14em] whitespace-nowrap">
-          <span className="text-steel">{k}</span>
-          {v && <span className="text-silver tnum">{v}</span>}
-          <span className="hallmark scale-[0.6] opacity-70 ml-2.5" aria-hidden="true" />
-        </span>
-      ))}
-    </span>
-  );
-
-  return (
-    <section className="ticker border-b border-silver/10 bg-gradient-to-b from-[#141A28] to-[#0C111C]" aria-label="Today's silver rate board">
-      <div className="ticker-run" aria-hidden="true"><Run /><Run /></div>
-    </section>
-  );
 }

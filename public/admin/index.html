@@ -12,12 +12,12 @@
   <meta name="referrer" content="no-referrer">
   <link rel="preload" href="/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/fonts/fonts.css?v=20261112a">
-  <link rel="stylesheet" href="/fx/page.css?v=20261112a">
-  <script src="/fx/page.js?v=20261112a"></script>
-  <link rel="stylesheet" href="/quotation/assets/styles.css?v=20261112a">
-  <script src="/fx/sparks.js?v=20261112a" defer></script>
-  <script type="module" src="/admin/admin.js?v=20261112a"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css?v=20261222a">
+  <link rel="stylesheet" href="/fx/page.css?v=20261222a">
+  <script src="/fx/page.js?v=20261222a"></script>
+  <link rel="stylesheet" href="/quotation/assets/styles.css?v=20261222a">
+  <script src="/fx/sparks.js?v=20261222a" defer></script>
+  <script type="module" src="/admin/admin.js?v=20261222a"></script>
 </head>
 <body>
   <header class="site-head vt-nav">
@@ -61,7 +61,7 @@
             <label class="switch">
               <input type="checkbox" id="stock-gold" role="switch">
               <span class="track" aria-hidden="true"></span>
-              <span>Gold in stock</span>
+              <span>Gold in stock (business only)</span>
             </label>
             <div class="product-switches" id="stock-products-gold"></div>
           </fieldset>
@@ -107,8 +107,7 @@
 
         <fieldset>
           <legend>Gold making charge</legend>
-          <p class="hint group-hint">Personal and business customers each have their own charge. Enter a percentage of the bar’s gold value or a flat amount per bar; change either box and the other follows at today’s rate. Enter 0 for none.</p>
-          <button type="button" class="btn-copy" data-copy="goldMaking">Copy personal charges to business</button>
+          <p class="hint group-hint">Raw gold is sold to business customers only, by the gram. Enter a percentage of the gold value or a flat amount per gram; change either box and the other follows at today’s rate. Enter 0 for none. Until this is saved, raw gold can’t be quoted.</p>
           <div class="making-grid" data-group="goldMaking"></div>
         </fieldset>
         <fieldset>

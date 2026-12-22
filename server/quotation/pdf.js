@@ -15,7 +15,10 @@ export const NOTE = 'THIS QUOTATION IS FOR PRICE INFORMATION ONLY. FINAL PRICES 
 
 const GRAMS_PER_TOLA = 11.6638;
 const fmtG = (g) => `${Number(g).toLocaleString('en-IN', { maximumFractionDigits: 3 })} g`;
-const productOf = (l) => catalog.metals.find((m) => m.id === l.metal)?.products.find((p) => p.id === l.product);
+// Products no longer sold. Quotations are kept for 180 days, so the PDF of an
+// older one can still need the size of a gold bar.
+const RETIRED = { 'gold-5g': { grams: 5 }, 'gold-10g': { grams: 10 }, 'gold-1tola': { tola: 1 } };
+const productOf = (l) => catalog.metals.find((m) => m.id === l.metal)?.products.find((p) => p.id === l.product) ?? RETIRED[l.product];
 
 // Weight follows from the quantity. Quotations saved before these columns
 // existed carry no weight, so it is worked out from the catalogue.

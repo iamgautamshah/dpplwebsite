@@ -3,7 +3,6 @@ import { money } from './format.js';
 
 export const ID_RE = /^[a-f0-9]{32}$/;
 const KEEP_DAYS = 180;
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function kv(env) {
   if (!env.QUOTES) throw new Error('QUOTES KV binding is missing.');

@@ -21,7 +21,7 @@ function makingRates(making, live, customerType) {
         percent = setting.percent;
         perUnit = unit == null ? null : Math.round(unit * setting.percent) / 100;
       }
-      return { metal: metal.id, product: product.id, name: displayName(metal, product), basis: setting?.basis ?? null, percent, perUnit, unit: unitWord(metal.id, product) };
+      return { metal: metal.id, product: product.id, name: displayName(metal, product), basis: setting?.basis ?? null, percent, perUnit, unit: unitWord(product) };
     }));
 }
 

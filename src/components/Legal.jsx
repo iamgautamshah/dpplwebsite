@@ -1,6 +1,6 @@
-import { Page } from './Pages.jsx';
+import { Page } from './layout.jsx';
 
-const UPDATED = '30 October 2026';
+const UPDATED = '22 December 2026';
 
 function Shell({ title, updated, children }) {
   return (
@@ -28,7 +28,7 @@ export function Privacy() {
     <Shell title="Privacy Policy" updated={UPDATED}>
       <p className="text-[0.95rem] leading-relaxed text-body/85">
         This policy explains what information is collected when you visit dppl.com.np, why it is collected, and what
-        choices you have. Diamond Palace Pvt. Ltd. operates a gold and silver bullion counter at Sasa Complex, New Road, Kathmandu. This website is
+        choices you have. Diamond Palace Pvt. Ltd. operates a bullion counter at Sasa Complex, New Road, Kathmandu. This website is
         an information, enquiry and quotation channel — it does not sell online, take payments, or hold customer accounts.
       </p>
 
@@ -173,7 +173,7 @@ export function Terms() {
 
       <Section heading="About this site">
         <p>
-          This website provides information about Diamond Palace Pvt. Ltd. and publishes the daily silver rate for reference. It is not an
+          This website provides information about Diamond Palace Pvt. Ltd. and publishes the daily gold and silver rates for reference. It is not an
           online shop: no purchase, sale, payment, or reservation can be completed through this site. All transactions
           take place in person at our counter on New Road, Kathmandu.
         </p>
@@ -186,7 +186,7 @@ export function Terms() {
           counter at the time of that transaction.
         </p>
         <p>
-          <b className="text-text font-medium">Gold bars are priced by weight at the published gold rate plus a fixed making charge per bar; silver bars and coins follow the published silver rate by weight plus a minimal making charge</b>.
+          <b className="text-text font-medium">Silver bars, coins and grains are priced by weight at the published silver rate plus a making charge. Raw gold is supplied to business customers only, priced by weight at the published gold rate plus a making charge</b>.
           Any making charge is added at the counter and itemised on your invoice. Rates may change during the day and can be
           affected by market movement.
         </p>
@@ -200,7 +200,7 @@ export function Terms() {
           purchase is the one confirmed at the counter at the time of sale.
         </p>
         <p>
-          Quotations list each product, the making charge (a percentage of each product’s value), and, for personal customers, a skill
+          Quotations list each product, the making charge, and, for personal customers, a skill
           promotion fee where it applies. Products shown as out of stock cannot be quoted.
         </p>
       </Section>
@@ -208,14 +208,14 @@ export function Terms() {
       <Section heading="No investment advice">
         <p>
           Nothing on this site is investment, financial, tax, or legal advice. Articles are general information about
-          silver and its history. The value of precious metals can fall as well as rise. You are responsible for your own
+          gold and silver and their history. The value of precious metals can fall as well as rise. You are responsible for your own
           decisions, and you should seek independent professional advice where appropriate.
         </p>
       </Section>
 
       <Section heading="Products and purchases">
         <p>
-          Bullion sold by Diamond Palace Pvt. Ltd. is 999.9 gold or 999 fine silver, weighed on calibrated scales in the presence of the customer and
+          Bullion sold by Diamond Palace Pvt. Ltd. is 999 fine silver, and raw gold for business customers only. We do not sell gold to personal customers. All metal is weighed on calibrated scales in the presence of the customer and
           supplied with a full VAT invoice. Availability of any weight or format is subject to stock at the time of
           purchase. We buy back documented bullion we have sold at the purchase rate published on the day of the
           buy-back.
@@ -271,7 +271,7 @@ export function NotFound() {
 
       <Section heading="Where to go next">
         <ul className="space-y-3">
-          <li><a href="/products" className="text-signal border-b border-signal/50 hover:border-signal">Gold and silver bullion</a> — 999.9 gold bars, 999 silver bars, coins and grains</li>
+          <li><a href="/products" className="text-signal border-b border-signal/50 hover:border-signal">Our bullion</a> — 999 silver bars, coins and grains, and raw gold for businesses</li>
           <li><a href="/rates" className="text-signal border-b border-signal/50 hover:border-signal">Today&rsquo;s gold and silver price</a> — the day&rsquo;s sale and purchase rates</li>
           <li><a href="/articles" className="text-signal border-b border-signal/50 hover:border-signal">The DPPL Journal</a> — how gold and silver are priced, verified and stored</li>
           <li><a href="/contact" className="text-signal border-b border-signal/50 hover:border-signal">Contact and directions</a> — Sasa Complex, New Road</li>

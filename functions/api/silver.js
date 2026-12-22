@@ -4,7 +4,6 @@ const KAGOSIDA = 'https://kagosida.org.np';
 const FENEGOSIDA_SOURCES = ['https://www.fenegosida.org/', 'https://fenegosida.org/'];
 const KV_KEY = 'silver';
 const MANUAL_KEY = 'manual-rate';
-const KV_ENDPOINT_KEY = 'silver-endpoint';
 const PUBLISH_MINUTES = 10 * 60 + 55; // 10:55 NPT
 const RETRY_WINDOW_END = 15 * 60;     // keep retrying until 3:00 PM NPT
 const RETRY_GAP_MS = 15 * 60 * 1000;
@@ -15,7 +14,9 @@ let lastFailAt = 0;
 // short enough that the site recovers within a minute of a source coming
 // back, long enough that a sustained outage is not hammered on every request
 const FAIL_RETRY_MS = 25 * 1000;
-let memEndpoint = {};
+// ?refresh=1 and ?debug=1 are public, so they may force a scrape only this often
+const FORCE_GAP_MS = 60 * 1000;
+const memEndpoint = {};
 
 const UA_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
@@ -496,9 +497,7 @@ async function scrapeSource(cfg, env, log) {
     try {
       const quote = await tryUrl(known, /\.php$|\/$/.test(known));
       log.push(`${cfg.name} ok (cached endpoint)`);
-      memEndpoint[cfg.name] = known;
-      // persist it: a fresh worker should not have to rediscover the API
-      if (env.RATE_CACHE) { try { await env.RATE_CACHE.put(cfg.kvKey, known); } catch { /* ignore */ } }
+      memEndpoint[cfg.name] = known;   // already in KV: that, or a put below, is where it came from
       return { quote, endpoint: known };
     } catch (e) { log.push(`${cfg.name} cached endpoint failed: ${e.message}`); }
   }
@@ -672,8 +671,6 @@ async function scrape(env, log, prev) {
 }
 
 /* ========================= quote & cache ========================== */
-const round50 = (x) => Math.round(x * 2) / 2;
-
 function nptNow() {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kathmandu', hour12: false,
@@ -784,9 +781,9 @@ async function readCache(env) {
   }
   return v;
 }
-async function writeCache(env, data) {
+async function writeCache(env, data, persist = true) {
   memCache = data;
-  if (env.RATE_CACHE) { try { await env.RATE_CACHE.put(KV_KEY, JSON.stringify(data)); } catch { /* ignore */ } }
+  if (persist && env.RATE_CACHE) { try { await env.RATE_CACHE.put(KV_KEY, JSON.stringify(data)); } catch { /* ignore */ } }
 }
 
 // Re-check every few minutes rather than trusting one reading for the whole
@@ -803,23 +800,27 @@ function shouldScrape(cached, day, minutes, force) {
   if (!cached) return since(lastFailAt) > FAIL_RETRY_MS;
   // yesterday's cache is not today's price, so keep trying — but not on
   // literally every request while a source is refusing
-  if (cached.dateAD !== day) return since(cached.lastAttempt) > FAIL_RETRY_MS;
+  // (failures are not always written to KV, so this worker's own count too)
+  const last = since(Math.max(cached.lastAttempt || 0, lastFailAt));
+  if (cached.dateAD !== day) return last > FAIL_RETRY_MS;
   const afterPublish = minutes >= PUBLISH_MINUTES;
   if (!afterPublish) return false;
+  if (last <= FAIL_RETRY_MS) return false;
   if (cached.fetchedMinutes < PUBLISH_MINUTES) return true;
   if (!cached.updatedToday && minutes <= RETRY_WINDOW_END &&
-      since(cached.lastAttempt) > RETRY_GAP_MS) return true;
+      last > RETRY_GAP_MS) return true;
   if (predatesGold(cached)) return true;
-  return since(cached.lastAttempt) > REFRESH_MS;
+  return last > REFRESH_MS;
 }
 
 function json(body, status = 200) {
+  // an error must not outlive the outage, so only a real rate may be cached
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'public, max-age=300, s-maxage=300',
+      'Cache-Control': status === 200 ? 'public, max-age=300, s-maxage=300' : 'no-store',
     },
   });
 }
@@ -828,18 +829,19 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const debug = url.searchParams.has('debug');
-  const force = url.searchParams.has('refresh') || url.searchParams.has('debug');
+  const asked = debug || url.searchParams.has('refresh');
 
   // Edge cache: under load, most requests are answered straight from the
   // Cloudflare data center without touching KV or this function's logic.
-  const cacheKey = new Request(new URL(`/api/silver${force ? '?refresh=1' : ''}`, request.url).toString());
-  if (!debug) {
-    const hit = force ? null : await caches.default.match(cacheKey);
+  const cacheKey = new Request(new URL('/api/silver', request.url).toString());
+  if (!asked) {
+    const hit = await caches.default.match(cacheKey);
     if (hit) return hit;
   }
 
   const { day, minutes } = nptNow();
   let cached = await readCache(env);
+  const force = asked && Date.now() - Math.max(cached?.lastAttempt || 0, lastFailAt) > FORCE_GAP_MS;
   const log = [];
 
   /* A rate entered by hand at the counter. Set the KV key `manual-rate` to
@@ -879,7 +881,7 @@ export async function onRequestGet(context) {
         };
         context.waitUntil(recordDay(env, payload));
         const out = json(payload);
-        if (!debug && !force) context.waitUntil(caches.default.put(cacheKey, out.clone()));
+        if (!asked) context.waitUntil(caches.default.put(cacheKey, out.clone()));
         return out;
       }
     } catch { /* fall through to scraping */ }
@@ -898,8 +900,10 @@ export async function onRequestGet(context) {
       console.error('[silver]', log.join(' | '));
       lastFailAt = Date.now();
       if (cached) {
+        // during an outage this runs every few seconds; KV allows 1,000 writes a day
+        const persist = Date.now() - (cached.lastAttempt || 0) > REFRESH_MS;
         cached = { ...cached, lastAttempt: Date.now() };
-        await writeCache(env, cached);
+        await writeCache(env, cached, persist);
       }
     }
   }
@@ -918,6 +922,6 @@ export async function onRequestGet(context) {
   }
 
   const resp = json({ ...cached, stale: false, ...(debug ? { trace: log } : {}) });
-  if (!debug && !force) context.waitUntil(caches.default.put(cacheKey, resp.clone()));
+  if (!asked) context.waitUntil(caches.default.put(cacheKey, resp.clone()));
   return resp;
 }

@@ -1,5 +1,5 @@
-import { onStockChange, stock } from './gate.js?v=20261112a';
-import { $, API_MISSING, clearOnInput, fillSelect, getJSON, postJSON, setError, showErrors, store } from './common.js?v=20261112a';
+import { onStockChange, stock } from './gate.js?v=20261222a';
+import { $, API_MISSING, clearOnInput, fillSelect, getJSON, postJSON, setError, showErrors, store } from './common.js?v=20261222a';
 
 const form = $('quote-form');
 const el = {
@@ -160,6 +160,7 @@ function setBusy(busy) {
 
 el.type.addEventListener('change', () => {
   syncCustomerType();
+  stockNotice();
   setError('customerType');
 });
 
@@ -224,12 +225,12 @@ form.addEventListener('submit', async (e) => {
 });
 
 function stockNotice() {
-  const out = ['gold', 'silver'].filter((m) => stock[m] === false);
-  const box = $('stock-notice');
-  box.hidden = !out.length;
-  box.textContent = out.length === 1
-    ? `Sorry, ${out[0]} is currently out of stock. You can still request a quotation for ${out[0] === 'gold' ? 'silver' : 'gold'}.`
-    : '';
+  // gold is raw gold, for businesses only, so personal customers aren't told about it
+  let text = '';
+  if (stock.silver === false) text = 'Sorry, silver is currently out of stock. Only raw gold can be quoted right now, and it is for business customers only.';
+  else if (stock.gold === false && isBusiness()) text = 'Sorry, raw gold is currently out of stock. You can still request a quotation for silver.';
+  $('stock-notice').textContent = text;
+  $('stock-notice').hidden = !text;
 }
 
 stockNotice();
@@ -237,3 +238,4 @@ onStockChange(stockNotice);
 syncCustomerType();
 await loadGeo();
 restore();
+stockNotice();

@@ -1,5 +1,5 @@
-import { onStockChange, stock } from './gate.js?v=20261112a';
-import { $, clearOnInput, fillSelect, getJSON, postJSON, setError, showErrors, store } from './common.js?v=20261112a';
+import { onStockChange, stock } from './gate.js?v=20261222a';
+import { $, clearOnInput, fillSelect, getJSON, postJSON, setError, showErrors, store } from './common.js?v=20261222a';
 
 const customer = store.get('quote.customer');
 if (!customer) location.replace('/quotation');
@@ -21,7 +21,9 @@ $('for-customer').textContent = customer ? `Quotation for ${customer.name}` : ''
 const rows = () => [...list.querySelectorAll('.item')];
 const field = (row, name) => row.querySelector(`[data-field="${name}"]`);
 const productOut = (p) => (stock.out ?? []).includes(p.id);
-// a metal is offered when it is switched on and has a product this customer can have in stock
+// a metal is offered when it has a product this customer type can buy (gold: businesses only) …
+const offered = (m) => m.products.some(allowed);
+// … and in stock when it is switched on and one of those products is available
 const inStock = (m) => stock[m.id] !== false && m.products.some((p) => allowed(p) && !productOut(p));
 const outOfStock = (name) => `Sorry, ${name.toLowerCase()} is currently out of stock.`;
 const productName = (metal, p) => `${p.name} (${metal.fineness})`;
@@ -70,7 +72,7 @@ function syncUnit(row) {
 
 function onMetal(row) {
   const metal = metalOf(row);
-  // customers see the product with its fineness, e.g. "Gold Bar - 10g (999.9)"
+  // customers see the product with its fineness, e.g. "Silver Bar - 100g (999)"
   fillProducts(field(row, 'product'), metal);
   syncUnit(row);
 }
@@ -80,25 +82,31 @@ function addRow(item) {
   list.append(row);
   fillSelect(field(row, 'metal'), catalog.metals.filter(inStock), 'Select metal');
   onMetal(row);
-  let removedProduct = null;
+  let removed = null; // why a saved product can't be chosen any more
   let removedMetal = null;
   let soldOut = null;
   const savedMetal = item && catalog.metals.find((m) => m.id === item.metal);
-  if (item && (!savedMetal || !inStock(savedMetal))) removedMetal = item.metalName;
+  const savedProduct = savedMetal?.products.find((p) => p.id === item.product);
+  if (item && !savedProduct) removed = `${item.productName} is no longer available. Choose another product.`;
+  else if (item && !allowed(savedProduct)) removed = `${savedProduct.name} ${savedProduct.name.endsWith('s') ? 'are' : 'is'} available for business customers only. Choose another product.`;
+  else if (item && !inStock(savedMetal)) removedMetal = item.metalName;
   else if (item) {
     field(row, 'metal').value = item.metal;
     onMetal(row);
-    const p = savedMetal.products.find((x) => x.id === item.product);
-    if (p && productOut(p)) {
+    if (productOut(savedProduct)) {
       soldOut = item.productName;
-      row.dataset.productWas = p.id;
-    }
-    else {
+      row.dataset.productWas = item.product;
+    } else {
       field(row, 'product').value = item.product;
-      if (field(row, 'product').value !== item.product) removedProduct = item.productName;
-      else field(row, 'quantity').value = item.quantity;
+      field(row, 'quantity').value = item.quantity;
     }
     syncUnit(row);
+  }
+  // with one metal to choose from, choose it
+  const choices = catalog.metals.filter(inStock);
+  if (choices.length === 1 && !removedMetal && !field(row, 'metal').value) {
+    field(row, 'metal').value = choices[0].id;
+    onMetal(row);
   }
 
   field(row, 'metal').addEventListener('change', () => {
@@ -134,21 +142,26 @@ function addRow(item) {
     row.dataset.restricted = productOutMsg(soldOut);
     setError(field(row, 'product').id, row.dataset.restricted);
   }
-  if (removedProduct) {
-    row.dataset.restricted = `${removedProduct} ${removedProduct.endsWith('s') ? 'are' : 'is'} available for business customers only. Choose another product.`;
-    setError(field(row, 'product').id, row.dataset.restricted);
+  if (removed) {
+    row.dataset.restricted = removed;
+    row.dataset.metalRestricted = removed;
+    setError(field(row, field(row, 'metal').value ? 'product' : 'metal').id, removed);
   }
   return row;
 }
 
 function stockNotice() {
-  const out = catalog.metals.filter((m) => !inStock(m)).map((m) => m.name);
+  const mine = catalog.metals.filter(offered);
+  const out = mine.filter((m) => !inStock(m)).map((m) => m.name);
+  const left = mine.filter(inStock).map((m) => m.name.toLowerCase());
   const products = catalog.metals.filter(inStock).flatMap((m) => m.products.filter((p) => allowed(p) && productOut(p)).map((p) => productName(m, p)));
   const parts = [];
-  if (out.length) parts.push(`${outOfStock(out.join(' and '))} You can still request a quotation for ${catalog.metals.filter(inStock).map((m) => m.name.toLowerCase()).join(' and ')}.`);
+  if (out.length) parts.push(`${outOfStock(out.join(' and '))} ${left.length ? `You can still request a quotation for ${left.join(' and ')}.` : 'Please check back soon.'}`);
   if (products.length) parts.push(`Currently out of stock: ${products.join(', ')}.`);
   $('stock-notice').hidden = !parts.length;
   $('stock-notice').textContent = parts.join(' ');
+  $('add-item').disabled = !left.length;
+  next.disabled = !left.length;
 }
 
 // Called when the admin changes availability while this page is open.
@@ -206,7 +219,7 @@ function validate() {
   rows().forEach((row, i) => {
     const product = productOf(row);
     const qty = Number(field(row, 'quantity').value);
-    if (!metalOf(row)) errors[`item-${i}-metal`] = row.dataset.metalRestricted || (catalog.metals.every(inStock) ? 'Choose Gold or Silver.' : 'Choose a metal.');
+    if (!metalOf(row)) errors[`item-${i}-metal`] = row.dataset.metalRestricted || 'Choose a metal.';
     else if (!product) errors[`item-${i}-product`] = row.dataset.restricted || 'Choose a product.';
     else if (!Number.isInteger(qty) || qty < 1 || qty > LIMITS[product.unit]) {
       errors[`item-${i}-quantity`] = product.unit === 'gram'

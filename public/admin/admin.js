@@ -1,15 +1,15 @@
-import { $, clearOnInput, money, nepalTime, setError, showErrors } from '/quotation/assets/common.js?v=20261112a';
+import { $, clearOnInput, money, nepalTime, setError, showErrors } from '/quotation/assets/common.js?v=20261222a';
 
 /* Quotation admin.
    - Today's gold and silver rates are shown read-only: they come from the
      rate the website publishes, and every quotation uses them.
    - Staff set each product's making charge as a % of the metal value or as a
-     flat amount per bar/piece (per gram for grains). The two boxes are linked:
+     flat amount per bar/piece (per gram for metal sold loose). The two boxes are linked:
      typing in one fills the other at today's rate. The box typed in last
      decides how it is charged (a flat amount stays fixed when the rate moves;
      a % follows it).
    - Personal and business customers each have their own charge per product
-     (Silver Grains are sold to businesses only). */
+     (Raw Gold and Silver Grains are sold to businesses only). */
 
 const login = $('login');
 const panel = $('panel');
@@ -33,10 +33,10 @@ const plainMoney = (n) => (n == null ? '—' : money(n));
 const round2 = (n) => Math.round(Number((n * 100).toPrecision(12))) / 100;
 const round4 = (n) => Math.round(Number((n * 10000).toPrecision(12))) / 10000;
 const flatId = (key) => `${key}__perUnit`;
-const unitWord = (f) => (f.unit === 'gram' ? 'gram' : f.metal === 'gold' || /bar/i.test(f.short) ? 'bar' : 'piece');
+const unitWord = (f) => (f.unit === 'gram' ? 'gram' : /bar/i.test(f.short) ? 'bar' : 'piece');
 const plainNum = (n, dp) => String(Number(n.toFixed(dp)));
 
-/** Price of one piece (or one gram for grains) at today's rate, as the server works it out. */
+/** Price of one piece (or one gram, when sold loose) at today's rate, as the server works it out. */
 function unitPrice(f) {
   const r = live && (f.metal === 'gold' ? { tola: live.goldPerTola, g10: live.goldPer10g } : { tola: live.silverPerTola, g10: live.silverPer10g });
   if (!r || !(r.tola > 0) || !(r.g10 > 0)) return null;
@@ -66,7 +66,7 @@ function buildForm(fields) {
     flatIn.setAttribute('aria-describedby', describedBy);
     pctIn.setAttribute('aria-label', `${f.short}, ${CUSTOMER_NAME[f.customer]} customers, making charge percentage`);
     flatIn.setAttribute('aria-label', `${f.short}, ${CUSTOMER_NAME[f.customer]} customers, making charge flat rupees per ${unitWord(f)}`);
-    node.querySelector('.making-customer').textContent = f.productId === 'silver-granules' ? 'Business (only)' : CUSTOMER_NAME[f.customer];
+    node.querySelector('.making-customer').textContent = personalOf(f) ? CUSTOMER_NAME[f.customer] : 'Business only';
     node.querySelectorAll('.making-label')[1].textContent = `Flat amount per ${unitWord(f)}`;
     node.querySelector('.making-amount').id = `${f.key}-amount`;
     node.querySelector('.error').id = `${f.key}-error`;
@@ -153,7 +153,7 @@ function makingText(h, f) {
   return h[f.key] == null ? null : pct(h[f.key]);
 }
 
-// e.g. "Gold Bar - 5g: Personal 3%, Business Rs. 2,000.00 per bar"
+// e.g. "Silver Bar - 100g: Personal 3%, Business Rs. 200.00 per bar"
 function makingList(h, metal) {
   const byProduct = new Map();
   for (const f of FIELDS.filter((x) => x.metal === metal)) {
@@ -280,8 +280,9 @@ function renderStock(s) {
   el.dataset.state = !s.open ? 'closed' : metalsOut.length || productsOff.length ? 'partial' : 'open';
   const parts = [];
   if (!s.open) parts.push('Quotation form is closed. Customers see the out-of-stock message.');
-  else if (metalsOut.length) parts.push(`Quotation form is open for ${metalsOut.includes('gold') ? 'silver' : 'gold'} only. ${metalsOut.includes('gold') ? 'Gold' : 'Silver'} is shown as out of stock.`);
-  else parts.push('Quotation form is open for gold and silver.');
+  else if (metalsOut.includes('gold')) parts.push('Quotation form is open for silver only. Raw gold is shown to businesses as out of stock.');
+  else if (metalsOut.includes('silver')) parts.push('Quotation form is open for raw gold only, so only business customers can get a quotation. Silver is shown as out of stock.');
+  else parts.push('Quotation form is open for silver, and for raw gold to business customers.');
   if (s.open && productsOff.length) parts.push(`Out of stock: ${productsOff.join(', ')}.`);
   el.textContent = parts.join(' ');
 }

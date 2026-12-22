@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
-import { formatBS, toNepaliDigits } from '../lib/nepaliDate.js';
-
-// short enough to sit on one line in its tab at every screen width
-const shortAD = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-import { getSilver } from '../lib/ui.jsx';
+import { formatAD, formatBS, nepalToday, toNepaliDigits } from '../lib/nepaliDate.js';
+import { getRates } from '../lib/ui.jsx';
 
 const fmtNum = (n) =>
   Number.isInteger(n)
@@ -15,7 +12,7 @@ const I18N = {
     head: "Today's Gold & Silver Price",
     gold: 'Gold 999.9', silver: 'Silver 999',
     thSale: 'SALE', thBuy: 'PURCHASE',
-    rowTola: '1 Tola', rowG10: '10 Gram', fine: 'Fine Silver 999',
+    rowTola: '1 Tola', rowG10: '10 Gram',
     live: 'LIVE', checking: 'CHECKING', offline: 'UNAVAILABLE',
     fetching: 'Fetching today\u2019s rate\u2026',
     srcKago: 'Source: Kathmandu Gold and Silver Dealers\u2019 Association (KAGOSIDA).',
@@ -27,7 +24,7 @@ const I18N = {
     head: 'आजको सुन र चाँदीको मूल्य',
     gold: 'सुन ९९९.९', silver: 'चाँदी ९९९',
     thSale: 'बिक्री', thBuy: 'खरिद',
-    rowTola: '१ तोला', rowG10: '१० ग्राम', fine: 'शुद्ध चाँदी ९९९',
+    rowTola: '१ तोला', rowG10: '१० ग्राम',
     live: 'लाइभ', checking: 'जाँच हुँदै', offline: 'उपलब्ध छैन',
     fetching: 'आजको दर ल्याउँदै\u2026',
     srcKago: 'स्रोत: काठमाडौँ सुनचाँदी व्यवसायी संघ (कागोसिडा)।',
@@ -37,7 +34,6 @@ const I18N = {
   },
 };
 
-// shown until /api/silver responds
 const COLS = 'grid grid-cols-[0.66fr_1.17fr_1.17fr] items-center gap-2';
 
 // The rows rise in once, when the page first arrives — never again on a data
@@ -109,7 +105,9 @@ export default function PriceCard() {
   const [prices, setPrices] = useState(null);
   const [live, setLive] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [now, setNow] = useState(new Date());
+  // The Nepal calendar day the rate belongs to. Empty until the page is live, so
+  // a prerendered page never shows the day it was built.
+  const [day, setDay] = useState(null);
   // read once on mount, so a later render cannot re-trigger the entry animation
   const [animate] = useState(() => {
     if (rowsPlayed) return false;
@@ -121,16 +119,17 @@ export default function PriceCard() {
 
   useEffect(() => {
     let alive = true;
-    let retries = [];
+    const retries = [];
+    setDay(nepalToday());
     // shared with the ticker, so the page makes one request, not two
     const load = (refresh, attempt = 0) =>
-      getSilver(refresh)
+      getRates(refresh)
         .then((d) => {
           if (!alive) return;
           setPrices(d);
           setLive(true);
           setFailed(false);
-          setNow(new Date());
+          setDay(d.dateAD || nepalToday());
         })
         .catch(() => {
           if (!alive) return;
@@ -156,7 +155,7 @@ export default function PriceCard() {
 
   return (
     <div className="relative card-stage">
-            <div className="absolute -inset-1 rounded-[1.5rem] bg-gold/[0.06] blur-xl pointer-events-none" aria-hidden="true" />
+          <div className="absolute -inset-1 rounded-[1.5rem] bg-gold/[0.06] blur-xl pointer-events-none" aria-hidden="true" />
 
       <div className="drop-fall">
         <div className="drop-tip-right">
@@ -165,7 +164,7 @@ export default function PriceCard() {
         <div className="plate-in relative p-3.5 sm:p-5 overflow-hidden" lang={np ? 'ne' : 'en'}>
           <span className="sheen" aria-hidden="true" />
 
-                    <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex items-center justify-between gap-3 mb-3">
             <div>
               <h2 className={`font-display text-silverhi tracking-wide text-[0.8rem] min-[400px]:text-[0.9rem] sm:text-[1.08rem] ${np ? 'font-np' : ''}`}>{t.head}</h2>
             </div>
@@ -177,12 +176,12 @@ export default function PriceCard() {
             </span>
           </div>
 
-                    <div className="grid grid-cols-2 gap-2 mb-3 [&>*]:min-w-0" role="tablist" aria-label="Choose date and language">
-            <Tab id="en" label={shortAD(now)} lang={lang} setLang={setLang} />
-            <Tab id="np" label={formatBS(now)} ne lang={lang} setLang={setLang} />
+          <div className="grid grid-cols-2 gap-2 mb-3 [&>*]:min-w-0" role="tablist" aria-label="Choose date and language">
+            <Tab id="en" label={day ? formatAD(day) : 'English'} lang={lang} setLang={setLang} />
+            <Tab id="np" label={day ? formatBS(day) : 'नेपाली'} ne lang={lang} setLang={setLang} />
           </div>
 
-                    <div className={`${animate ? 'rows-in' : ''} ${np ? 'font-np' : ''}`}>
+          <div className={`${animate ? 'rows-in' : ''} ${np ? 'font-np' : ''}`}>
             <div className={`${COLS} mb-1`}>
               <span aria-hidden="true" />
               <span className="text-center text-[0.6rem] tracking-[0.26em] uppercase text-gold font-medium">{t.thSale}</span>
