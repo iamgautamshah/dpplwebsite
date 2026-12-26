@@ -58,7 +58,7 @@ const metaBlock = ({ title, description, canonical, type = 'website', robots = '
     canonical ? `<meta property="og:url" content="${canonical}" />` : null,
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
-    `<meta property="og:image" content="${SITE}/og-image.jpg?v=20261222" />`,
+    `<meta property="og:image" content="${SITE}/og-image.jpg?v=20261226" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,

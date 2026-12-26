@@ -311,7 +311,7 @@ html[data-js] [data-rv]:not(.in) img { transform: scale(1.05); }
 .piece-grains { height: 62%; margin-right: -5%; z-index: 1; }
 .piece-grains > img:first-child { filter: brightness(0.92) drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55)); }
 .piece-bar { z-index: 2; }
-.piece-coin { height: 47%; margin-left: -8%; z-index: 3; }
+.piece-coin { height: 47%; margin-left: -3.5%; z-index: 3; }
 /* reflection: the piece mirrored in the ledge, fading with distance */
 .piece .mirror {
   position: absolute;

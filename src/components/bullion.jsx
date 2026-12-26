@@ -1,9 +1,9 @@
 import { WA, WaIcon } from './layout.jsx';
 
 export const IMG = {
-  silverBar: { src: '/images/bar-fine-999.webp', w: 423, h: 796 },
+  silverBar: { src: '/images/bar-fine-999-v2.webp', w: 501, h: 960 },
   coin: { src: '/images/coin-silver-lakshmi-ganesh.webp', w: 640, h: 640 },
-  grains: { src: '/images/grains-v2.webp', w: 298, h: 488 },
+  grains: { src: '/images/grains-v3.webp', w: 376, h: 640 },
 };
 
 // Bars stand at heights that grow with their weight, so the shelf itself shows
